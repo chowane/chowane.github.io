@@ -6,37 +6,125 @@
   <title>무료 계산기 모음</title>
   <meta name="description" content="생활에 필요한 무료 계산기 모음. 만나이, 최저임금 실수령액, 취득세, TDEE, 개발자 도구를 무료로 계산하세요.">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var catColor = {
+      '생활': ['bg-blue-100', 'text-blue-700'],
+      '금융': ['bg-green-100', 'text-green-700'],
+      '건강': ['bg-rose-100', 'text-rose-700'],
+      '개발': ['bg-purple-100', 'text-purple-700'],
+      '게임': ['bg-orange-100', 'text-orange-700'],
+    };
+
+    document.querySelectorAll('.cat-badge').forEach(function (badge) {
+      var card = badge.closest('[data-category]');
+      if (!card) return;
+      var cat = card.dataset.category;
+      var color = catColor[cat];
+      if (color) {
+        badge.classList.remove('bg-gray-100', 'text-gray-600');
+        badge.classList.add(color[0], color[1]);
+      }
+    });
+
+    var q = document.getElementById('q');
+    var catBtns = document.querySelectorAll('.cat-btn');
+    var cards = document.querySelectorAll('#cards > a');
+    var empty = document.getElementById('empty');
+    var activeCat = '';
+
+    function filter() {
+      var term = q.value.trim().toLowerCase();
+      var visible = 0;
+      cards.forEach(function (card) {
+        var cat = card.dataset.category || '';
+        var text = card.textContent.toLowerCase();
+        var catMatch = !activeCat || cat === activeCat;
+        var termMatch = !term || text.indexOf(term) !== -1;
+        var show = catMatch && termMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      empty.classList.toggle('hidden', visible > 0);
+    }
+
+    q.addEventListener('input', filter);
+
+    catBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        catBtns.forEach(function (b) {
+          b.classList.remove('bg-gray-800', 'text-white');
+          b.classList.add('bg-gray-100', 'text-gray-600');
+        });
+        btn.classList.remove('bg-gray-100', 'text-gray-600');
+        btn.classList.add('bg-gray-800', 'text-white');
+        activeCat = btn.dataset.cat;
+        filter();
+      });
+    });
+  });
+  </script>
 </head>
 <body class="bg-gray-50 min-h-screen">
   <div class="max-w-lg mx-auto px-4 py-10">
     <h1 class="text-2xl font-bold text-center text-gray-800 mb-2">무료 계산기 모음</h1>
-    <p class="text-center text-gray-500 text-sm mb-8">생활에 필요한 계산기를 무료로 사용하세요</p>
-    <div class="space-y-3">
-      <a href="/lowkey-age/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">만나이 계산기</div>
+    <p class="text-center text-gray-500 text-sm mb-6">생활에 필요한 계산기를 무료로 사용하세요</p>
+    <input id="q" type="text" placeholder="검색..."
+           class="w-full px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm mb-4 outline-none focus:ring-2 focus:ring-gray-300" autocomplete="off">
+    <div class="flex flex-wrap gap-2 mb-6">
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-800 text-white" data-cat="">전체</button>
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600" data-cat="생활">생활</button>
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600" data-cat="금융">금융</button>
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600" data-cat="건강">건강</button>
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600" data-cat="개발">개발</button>
+      <button class="cat-btn px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600" data-cat="게임">게임</button>
+    </div>
+    <div class="space-y-3" id="cards">
+      <a href="/lowkey-age/" data-category="생활" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">만나이 계산기</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">생활</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">만나이·한국나이·띠·별자리·생일 D-day</div>
       </a>
-      <a href="/lowkey-minsalary/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">최저임금 실수령액 계산기</div>
+      <a href="/lowkey-minsalary/" data-category="금융" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">최저임금 실수령액 계산기</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">금융</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">2025 최저시급 기준 월급·세금·4대보험 계산</div>
       </a>
-      <a href="/lowkey-realty-tax/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">취득세 계산기</div>
+      <a href="/lowkey-realty-tax/" data-category="금융" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">취득세 계산기</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">금융</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">부동산 취득세·지방교육세·농어촌특별세 자동계산</div>
       </a>
-      <a href="/lowkey-tdee/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">TDEE·수면 사이클 계산기</div>
+      <a href="/lowkey-tdee/" data-category="건강" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">TDEE·수면 사이클 계산기</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">건강</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">하루 소모 칼로리·최적 취침 시간 계산</div>
       </a>
-      <a href="/lowkey-devtools/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">개발자 도구 모음</div>
+      <a href="/lowkey-devtools/" data-category="개발" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">개발자 도구 모음</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">개발</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">px↔rem 변환, 색상 변환, JSON 포맷터, Base64</div>
       </a>
-      <a href="/lowkey-ladder/" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
-        <div class="font-semibold text-gray-800">사다리타기 게임</div>
+      <a href="/lowkey-ladder/" data-category="게임" class="block bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div class="font-semibold text-gray-800">사다리타기 게임</div>
+          <span class="cat-badge text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full ml-2 shrink-0">게임</span>
+        </div>
         <div class="text-sm text-gray-500 mt-1">최대 8명 참가, 애니메이션 사다리, URL 공유 가능</div>
       </a>
+      <!-- @new-site: insert above -->
     </div>
+    <p id="empty" class="hidden text-center text-gray-400 text-sm py-8">결과가 없습니다.</p>
   </div>
 </body>
 </html>
